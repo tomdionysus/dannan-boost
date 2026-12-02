@@ -1,0 +1,15 @@
+/build/
+/build-*/
+CLAUDE.local.md
+.basemind/
+.DS_Store
+/upstream/*.tar.bz2
+debian/build/
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/dannan-boost*/
+debian/tmp/
+debian/*.substvars
+debian/*.debhelper.log
+debian/*.debhelper

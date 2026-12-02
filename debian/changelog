@@ -1,0 +1,6 @@
+dannan-boost (1.92.0-1) trixie; urgency=medium
+
+  * Boost 1.92.0's headers, Boost.JSON's source among them, with Boost's CMake
+    configuration, under /opt/dannan/boost-1.92.0.
+
+ -- tomdionysus <tomdionysus@users.noreply.github.com>  Wed, 02 Dec 2026 01:20:00 +0000

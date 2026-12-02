@@ -1,0 +1,27 @@
+Source: dannan-boost
+Section: libdevel
+Priority: optional
+Maintainer: tomdionysus <tomdionysus@users.noreply.github.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ bzip2,
+ cmake <!nocheck>,
+Standards-Version: 4.7.0
+Homepage: https://www.boost.org
+Rules-Requires-Root: no
+
+Package: dannan-boost1.92-dev
+Architecture: all
+Multi-Arch: foreign
+Depends:
+ ${misc:Depends},
+Description: Boost 1.92.0 headers for the Dannan stack
+ The Boost C++ libraries at exactly 1.92.0, the version every project of the
+ Dannan stack builds against. It holds all of Boost's headers, Boost.JSON's
+ source among them, and Boost's own CMake package configuration, under
+ /opt/dannan/boost-1.92.0, so it installs beside Debian's libboost-dev
+ without touching it. No compiled Boost library is included.
+ .
+ A project finds it with find_package(Boost 1.92.0 EXACT CONFIG) and
+ Boost_ROOT=/opt/dannan/boost-1.92.0; Dannan's own CMake package
+ configuration finds it there for its consumers.

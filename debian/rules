@@ -1,0 +1,64 @@
+#!/usr/bin/make -f
+#
+# Dannan Boost - Boost for the Stack
+#
+# Copyright (C) 2026 Tom Cully <mail@tomcully.com>
+# Licensed under the GNU GPLv3 - see <https://www.gnu.org/licenses/gpl-3.0.html>
+#
+# Boost's release tarball, checked against upstream/SHA256SUMS, installed by its
+# own b2 as headers only, with its CMake configuration, under one prefix of the
+# stack's. The upstream version and the prefix come from debian/changelog.
+
+include /usr/share/dpkg/pkg-info.mk
+include /usr/share/dpkg/buildopts.mk
+
+UPSTREAM := $(DEB_VERSION_UPSTREAM)
+SERIES := $(word 1,$(subst ., ,$(UPSTREAM))).$(word 2,$(subst ., ,$(UPSTREAM)))
+NAME := boost_$(subst .,_,$(UPSTREAM))
+PACKAGE := dannan-boost$(SERIES)-dev
+PREFIX := /opt/dannan/boost-$(UPSTREAM)
+BUILD := $(CURDIR)/debian/build
+# Not debian/tmp, which dh_prep empties between the tests and dh_install.
+STAGE_ROOT := $(BUILD)/stage
+STAGE := $(STAGE_ROOT)$(PREFIX)
+JOBS := $(or $(DEB_BUILD_OPTION_PARALLEL),1)
+
+%:
+	dh $@
+
+# The tarball is fetched beside its checksum by tools/build-deb.sh; nothing
+# unchecked is unpacked.
+override_dh_auto_configure:
+	cd upstream && sha256sum --check --strict SHA256SUMS
+	rm -rf $(BUILD)
+	mkdir -p $(BUILD)
+	tar -xjf upstream/$(NAME).tar.bz2 -C $(BUILD)
+
+# b2 has no DESTDIR: it installs into the staging prefix, and the one place its
+# CMake configuration records that prefix is rewritten to the installed one.
+# The tests then run against the staged tree, which dh_install takes as it is.
+override_dh_auto_build:
+	cd $(BUILD)/$(NAME) && ./bootstrap.sh --with-toolset=gcc
+	cd $(BUILD)/$(NAME) && ./b2 -d0 -j$(JOBS) --prefix=$(STAGE) --with-headers install
+	grep -rlF '$(STAGE)' $(STAGE)/lib/cmake | xargs -r sed -i 's|$(STAGE)|$(PREFIX)|g'
+	if grep -rlF '$(BUILD)' $(STAGE); then echo 'the build path is recorded in the files above' >&2; exit 1; fi
+	test -f $(STAGE)/lib/cmake/Boost-$(UPSTREAM)/BoostConfig.cmake
+	test -f $(STAGE)/include/boost/json/src.hpp
+	if find $(STAGE) -name '*.so*' -o -name '*.a' | grep .; then echo 'a compiled library was installed' >&2; exit 1; fi
+
+# A consumer of the staged tree, built against it alone (test/consumer).
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cmake -S test/consumer -B $(BUILD)/consumer -DCMAKE_BUILD_TYPE=Release \
+		-DBoost_DIR=$(STAGE)/lib/cmake/Boost-$(UPSTREAM) -DEXPECTED_BOOST_VERSION=$(UPSTREAM)
+	cmake --build $(BUILD)/consumer -j$(JOBS)
+	$(BUILD)/consumer/consumer
+endif
+
+override_dh_auto_install:
+
+override_dh_install:
+	dh_install -p$(PACKAGE) --sourcedir=$(STAGE_ROOT) $(patsubst /%,%,$(PREFIX))
+
+override_dh_auto_clean:
+	rm -rf $(BUILD)
