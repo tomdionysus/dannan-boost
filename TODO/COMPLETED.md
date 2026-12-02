@@ -31,5 +31,7 @@ so it now looks for the build directory itself; the consumer's Beast parser need
 ... histogram/install-libraries-shared" lines with `--with-headers`; they are upstream's,
 b2 exits 0, and the install is complete.
 
-Not yet run: the x86-64 build (hosted CI runs it once the remote exists; the package is
-`Architecture: all`, so the arm64 build is the package).
+Hosted CI's first run on `develop` (46794338812, 9905f0e): check, deb (x86-64) and deb
+(arm64) all green, so the package builds, lints clean and serves the consumer on both
+architectures. The remote `tomdionysus/dannan-boost` was made public and `develop` pushed
+on Tom's word (2026-12-02).
