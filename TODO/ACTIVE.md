@@ -2,21 +2,21 @@
 
 Last updated: 2026-12-02. `COMPLETED.md` is the record.
 
-## Resume here (2026-12-02: 1.92.0-1 built and tested; staging and the remote next)
+## Resume here (2026-12-02: 1.92.0 released; Dannan moves onto it next)
 
-**State.** The packaging for Boost 1.92.0 is written and its package built green on the
-cluster (COMPLETED.md): `build-deb/dannan-boost1.92-dev_1.92.0-1_all.deb`. The remote
-`tomdionysus/dannan-boost` (public, as Dannan) was created and `develop` pushed (Tom,
-2026-12-02: "Create and push develop"); its default branch is `develop` until `main` exists.
+**State.** 1.92.0 is released: hosted CI green on both architectures, `main` made from
+`develop` at f7b84cf, the annotated tag `1.92.0` on it, both pushed (Tom, 2026-12-02);
+`main` is now the default branch. Dependabot's actions/checkout and actions/upload-artifact
+bumps (4 to 7) are squashed onto `develop` (Tom's word the same day); they change CI only,
+not the package. The package is `build-deb/dannan-boost1.92-dev_1.92.0-1_all.deb`.
 
 **Next, in order:**
-1. Read hosted CI's first run on `develop` when it ends (check, deb on x86-64 and arm64).
-   Green, then ask Tom for `main` and the `1.92.0` tag.
-2. The apt upload is Tom's (2026-12-02: he publishes it himself from `build-deb/`); nothing
-   is staged in `../tomcully-apt` by this session.
-3. Dannan moves onto it in 0.14.0 (its own plan): `libdannan-dev` depends on it,
+1. The apt upload is Tom's (2026-12-02: he publishes it himself from `build-deb/`); nothing
+   is staged in `../tomcully-apt` by this session. Until it lands, a dependant's CI builds
+   and installs the tag's package with `tools/ci.sh install-deb 1.92.0`.
+2. Dannan moves onto it in 0.14.0 (its own plan): `libdannan-dev` depends on it,
    `DANNAN_BOOST_MINIMUM` is 1.92.0 exactly, Dannan's config finds it under the prefix,
-   CI and the Pis install it. Then tell Dagda and AthenaSIP it is staged.
+   CI and the Pis install it.
 
 ## Decisions
 
